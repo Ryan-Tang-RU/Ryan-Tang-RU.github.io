@@ -177,6 +177,7 @@ hr.rule { border: 0; border-top: 1px solid var(--rule); margin: 34px 0 0; }
 .areas__in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; }
 .areas h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
 .areas p { margin: 0; font-size: 16px; line-height: 1.56; }
+.support { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 
 /* News sits in a column with the press links in a rail to its right */
 .newsband { display: grid; grid-template-columns: minmax(0, 822fr) minmax(0, 260fr); gap: 56px; }

@@ -324,6 +324,9 @@ def build_home():
     # a closing invitation, skipped if site.yml does not carry one
     joining = (f'<p class="joining">{site["joining"]}</p>'
                if site.get("joining") else "")
+    # who funds the work, as plain text: several sponsors restrict use of their logos
+    support = (f'<p class="support">{site["support"]}</p>'
+               if site.get("support") else "")
 
     n_news = len(news)
     body = f"""<div class="ident">
@@ -343,6 +346,7 @@ def build_home():
 
 <h2 class="h-sec">Research Overview</h2>
 <div class="areas"><div class="areas__in">{areas}</div></div>
+{support}
 
 <h2 class="h-sec">News</h2>
 <div class="newsband">
