@@ -1,3 +1,8 @@
 User-agent: *
+Disallow: /blog.html
+Disallow: /emdash.html
+Disallow: /probe.html
+Disallow: /ninetynine.html
+Disallow: /standards.html
 Allow: /
 Sitemap: https://www.ruixiangtang.net/sitemap.xml
