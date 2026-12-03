@@ -32,14 +32,15 @@ projects:
     retrieval of the underlying passages. The same pipeline has since been run
     over a second literature, GLP-1, as
     <a href="software/glp1-kg/">a separate graph on its own corpus</a>.
+    We thank the U24 Parker team and the PanKgraph team for their support.
 - title: Data to Science (D2S)
   url: https://ps2.d2s.org/explore
   date: 2026
   status: collaboration
   summary: >-
     An open-source platform for managing, processing, visualizing, and sharing
-    drone-based geospatial data, developed by the
-    <a href="https://d2s.org/">Geospatial Data Science Lab</a> at Purdue University
-    led by Jinha Jung. Through our NSF FAIROS project, we will support the
+    drone-based geospatial data, developed at Purdue University by the
+    <a href="https://d2s.org/">Geospatial Data Science Lab</a> led by Jinha Jung.
+    Through our NSF FAIROS project, we will support the
     platform with agentic AI, helping make its data more findable, accessible,
     interoperable, and reusable.
