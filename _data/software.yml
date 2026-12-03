@@ -32,7 +32,7 @@ projects:
     retrieval of the underlying passages. The same pipeline has since been run
     over a second literature, GLP-1, as
     <a href="software/glp1-kg/">a separate graph on its own corpus</a>.
-    We thank the U24 Parker team and the PanKgraph team for their support.
+    We thank the <b>U24 Parker team</b> and the <b>PanKgraph team</b> for their support.
 - title: Data to Science (D2S)
   url: https://ps2.d2s.org/explore
   date: 2026
