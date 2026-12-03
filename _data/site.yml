@@ -110,6 +110,7 @@ press:
 - title: Rutgers CS research team awarded AMD AI and HPC cluster compute resources
   url: https://www.cs.rutgers.edu/news-events/news/news-item/rutgers-computer-science-research-team-awarded-amd-ai-hpc-cluster-compute-resources
   image: press-amd.png
+  caption: AMD AI &amp; HPC cluster award, Rutgers CS news
 - title: 2025 SAPA Science and Careers Symposium held at Rutgers University
   url: https://www.sapaweb.org/post/2025-sapa-science-and-careers-symposium-successfully-held-at-rutgers-university
   image: press-sapa.jpg
@@ -117,17 +118,20 @@ press:
 - title: The Science of Detecting LLM-Generated Text
   url: https://cacm.acm.org/research/the-science-of-detecting-llm-generated-text/
   image: press-cacm.jpg
+  caption: Cover article, Communications of the ACM, April 2024
 - title: How large vision-language models are changing IP protection
   url: https://www.devdiscourse.com/article/technology/3276999-ai-vs-copyright-how-large-vision-language-models-are-changing-ip-protection
   image: press-devdiscourse.png
+  caption: Devdiscourse on our work on AI and copyright, 2025
 - title: Interview on watermarking and model protection
   url: https://www.youtube.com/watch?v=bGlBDnexK-s&t=2s
   image: press-video.jpg
+  caption: Video interview on watermarking and model protection
 - title: Rice CS, Xia Ben Hu investigates LLMs and likely applications
   url: https://csweb.rice.edu/news/rice-cs-xia-ben-hu-investigates-llms-and-likely-applications
   image: press-rice.jpg
-  caption: csweb.rice.edu/news/rice-cs-xia-ben-hu-investigates-llms-and-likely-applications
+  caption: Rice CS news on LLM research in Xia Ben Hu&rsquo;s group
 - title: TrojanNet - a simple yet effective attack on machine learning models
   url: https://web.archive.org/web/20200716004957/https://portswigger.net/daily-swig/trojannet-a-simple-yet-effective-attack-on-machine-learning-models
   image: press-trojannet.jpg
-  caption: TrojanNet - a simple yet effective attack on machine learning models
+  caption: The Daily Swig on TrojanNet, our attack on ML models, 2020
