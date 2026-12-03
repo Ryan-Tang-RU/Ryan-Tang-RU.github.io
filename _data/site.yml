@@ -103,6 +103,10 @@ services:
   - Top Reviewer of <a href="https://nips.cc/Conferences/2023/ProgramCommittee#top-reivewers">NeurIPS 2023</a>.
 press:
   # `image` is used when assets/img/<file> exists; otherwise the title renders as a text link.
+- title: Assistant Professor Ruixiang Tang receives NSF award to lead GeoFAIR open science initiative
+  url: https://www.cs.rutgers.edu/news-events/news/news-item/assistant-professor-ruixiang-tang-receives-nsf-award-to-lead-geofair-open-science-initiative
+  image: press-geofair.jpg
+  caption: NSF GeoFAIR award, Rutgers CS news
 - title: Rutgers CS research team awarded AMD AI and HPC cluster compute resources
   url: https://www.cs.rutgers.edu/news-events/news/news-item/rutgers-computer-science-research-team-awarded-amd-ai-hpc-cluster-compute-resources
   image: press-amd.png
