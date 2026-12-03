@@ -81,13 +81,20 @@ research:
 - title: AI for Science
   body: Translating trustworthy learning into high-impact scientific problems, working closely with collaborators across biology, medicine, and the natural sciences.
 services:
-- items:
-  - "Tutorial Co-Chair: ACM Conference on Bioinformatics, Computational Biology, and Health Informatics (ACM-BCB), 2027"
-  - "Area Chair: ACL Rolling Review (ARR), Association for Computational Linguistics, 2025&ndash;2026 (October 2025, January 2026, May 2026 cycles)"
-  - "Area Chair: International Conference on Learning Representations (ICLR), 2027"
-  - "Senior PC: ACM International Conference on Information and Knowledge Management (CIKM), 2023, 2024, 2025, 2026"
-  - "Senior PC: Association for the Advancement of Artificial Intelligence (AAAI), 2027"
-  - "Research Mentor: <a href=\"https://www.matsprogram.org/mentor/tang\">ML Alignment &amp; Theory Scholars (MATS)</a>"
+- label: 'Organizing Committee:'
+  items:
+  - "Tutorial Co-Chair, ACM Conference on Bioinformatics, Computational Biology, and Health Informatics (ACM-BCB), 2027"
+- label: 'Area Chair:'
+  items:
+  - "International Conference on Learning Representations (ICLR), 2027"
+  - "ACL Rolling Review (ARR), Association for Computational Linguistics, 2025&ndash;2026 (October 2025, January 2026, May 2026 cycles)"
+- label: 'Senior Program Committee:'
+  items:
+  - "Association for the Advancement of Artificial Intelligence (AAAI), 2027"
+  - "ACM International Conference on Information and Knowledge Management (CIKM), 2023, 2024, 2025, 2026"
+- label: 'Mentoring:'
+  items:
+  - "Research Mentor, <a href=\"https://www.matsprogram.org/mentor/tang\">ML Alignment &amp; Theory Scholars (MATS)</a>"
 - label: 'Editorial Board:'
   items:
   - Associate Editor, Smart Health Journal
