@@ -33,6 +33,7 @@ teaching = load("teaching")
 courses = load("courses")
 awards = load("awards")
 blog = load("blog")
+student_awards = load("student_awards") or []
 misc = load("misc")
 software = load("software")
 
@@ -571,9 +572,15 @@ def build_courses():
 # ---------------------------------------------------------------- awards
 
 def build_awards():
-    rows = "".join(f"<li>{a}</li>" for a in awards)
-    page("awards.html", f"Awards · {site['name']}",
-         f'<h1 class="h-page">Awards</h1><ul class="gs">{rows}</ul>')
+    # Students' awards lead; the PI's own follow.
+    def ul(items):
+        return '<ul class="gs">' + "".join(f"<li>{a}</li>" for a in items) + "</ul>"
+    body = '<h1 class="h-page">Awards</h1>'
+    if student_awards:
+        body += '<h2 class="h-sec">Awards to My Students</h2>' + ul(student_awards)
+        body += '<h2 class="h-sec">My Awards</h2>'
+    body += ul(awards)
+    page("awards.html", f"Awards · {site['name']}", body)
 
 
 # ---------------------------------------------------------------- blog
