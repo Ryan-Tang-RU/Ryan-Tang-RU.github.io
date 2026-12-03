@@ -41,9 +41,9 @@ links:
   url: assets/files/cv.pdf
 - label: GitHub
   url: https://github.com/Tang-Lab-Rutgers
-# true takes the Blog link off every page, turns blog.html into a redirect home, and
-# keeps the posts out of the sitemap. The posts themselves are left in place.
-hide_blog: true
+# true keeps the blog out of the menu and the sitemap and asks crawlers to skip it;
+# it is then reached only from a small line at the foot of the home page.
+quiet_blog: true
 nav:
 - label: Home
   href: index.html

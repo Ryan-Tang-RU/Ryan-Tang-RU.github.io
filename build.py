@@ -124,8 +124,9 @@ def social_icon(label):
 # ---------------------------------------------------------------- chrome
 
 def blog_hidden():
-    """site.yml can switch the blog off for a while without deleting anything."""
-    return bool(site.get("hide_blog"))
+    """With quiet_blog set, the blog keeps out of the menu, the sitemap and the
+    crawlers' way, and is reached only from a small line at the foot of the home page."""
+    return bool(site.get("quiet_blog"))
 
 
 def visible_nav():
@@ -334,6 +335,9 @@ def build_home():
     # a closing invitation, skipped if site.yml does not carry one
     joining = (f'<p class="joining">{site["joining"]}</p>'
                if site.get("joining") else "")
+    blog_note = ('<p class="blognote">Occasional essays on research and academia are '
+                 'collected on the <a href="blog.html">blog</a>.</p>'
+                 if blog_hidden() else "")
     # who funds the work, as plain text: several sponsors restrict use of their logos
     support = (f'<p class="support">{site["support"]}</p>'
                if site.get("support") else "")
@@ -372,7 +376,8 @@ def build_home():
 </div>
 
 <h2 class="h-page">Services</h2>
-{svc}"""
+{svc}
+{blog_note}"""
 
     shot = site.get("banner_image")
     style = ""
@@ -574,19 +579,6 @@ def build_awards():
 # ---------------------------------------------------------------- blog
 
 def build_blog():
-    if blog_hidden():
-        # Old links and the posts' own back links land on the home page instead
-        # of a list of essays.
-        (ROOT / "blog.html").write_text(
-            '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
-            '<meta name="robots" content="noindex">'
-            '<meta http-equiv="refresh" content="0; url=index.html">'
-            "<title>Redirecting</title></head>"
-            '<body><p><a href="index.html">Continue</a>.</p></body></html>\n',
-            encoding="utf-8",
-        )
-        print("wrote blog.html (blog hidden, redirects home)")
-        return
     rows = ""
     for p in blog:
         tags = "".join(f"<span>{t}</span>" for t in p.get("tags", []))
