@@ -34,11 +34,12 @@ projects:
     <a href="software/glp1-kg/">a separate graph on its own corpus</a>.
     We thank the <b>U24 Parker team</b> and the <b>PanKgraph team</b> for their support.
 - title: 'GeoFAIR: SI-Ready Open Geospatial Data Infrastructure for Urban-Environmental Science'
-  url: https://www.nsf.gov/awardsearch/showAward?AWD_ID=2623897
+  url: https://ps2.d2s.org/explore
   date: 2026
   status: collaboration
   summary: >-
-    An NSF FAIROS project in collaboration with <b>Purdue University</b>.
+    An <a href="https://www.nsf.gov/awardsearch/showAward?AWD_ID=2623897">NSF FAIROS project</a>
+    in collaboration with <b>Purdue University</b>.
     Building on the open-source
     <a href="https://ps2.d2s.org/explore"><b>Data to Science (D2S)</b></a> platform,
     developed by the
