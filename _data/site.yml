@@ -115,7 +115,7 @@ press:
   image: press-geofair.jpg
   caption: NSF GeoFAIR award, Rutgers CS news
 - title: Rutgers CS research team awarded AMD AI and HPC cluster compute resources
-  url: https://www.cs.rutgers.edu/news-events/news/news-item/rutgers-computer-science-research-team-awarded-amd-ai-hpc-cluster-compute-resources
+  url: https://www.cs.rutgers.edu/newsevents/news/news-item/rutgers-computer-science-research-team-awarded-amd-ai-hpc-cluster-compute-resources
   image: press-amd.png
   caption: AMD AI &amp; HPC cluster award, Rutgers CS news
 - title: The Science of Detecting LLM-Generated Text
