@@ -47,6 +47,7 @@
   - title: "LLM Extractor Errors Are Not Random: Protagonist Bias in Knowledge Graph Extraction"
     url: "https://openreview.net/forum?id=KWim28wajX"
     authors: Yuefei Chen, Tao Jiang, Eric Chen, Bryan Tor, Xiaodong Lin, <b>Ruixiang Tang</b>
+    corresponding: ["Xiaodong Lin", "Ruixiang Tang"]
     venue: <i>International Conference on Learning Representations, <b>ICLR</b>, 2027</i>
   - title: "Why MLLMs Struggle to Count: Overcoming Individuation and Aggregation Bottlenecks with ConvStack"
     url: "https://arxiv.org/abs/2609.37096"
