@@ -1,7 +1,7 @@
 # News, ported from the Google Sites original. `tag` renders as the bracketed [paper]/[award] label.
 - date: 12/2026
   tag: paper
-  text: Seven papers accepted to <b>ICLR 2027</b>. We studied runtime failure prediction in multi-agent systems, visual memory for multimodal agents, activation redistribution for LLM reasoning, counting in multimodal LLMs, extraction bias in knowledge graph construction, agentic multimodal in-context learning, and edge&ndash;cloud delegation for long-horizon agents.
+  text: Several papers accepted to <b>ICLR 2027</b>, covering AI agents, multimodal LLMs, and LLM reasoning.
 - date: 12/2026
   tag: grant
   text: Grateful to receive an <a href="https://www.cs.rutgers.edu/newsevents/news/news-item/assistant-professor-ruixiang-tang-receives-nsf-award-to-lead-geofair-open-science-initiative"><b>NSF FAIROS</b> award</a> together with our collaborators. Thanks to NSF for the support!
