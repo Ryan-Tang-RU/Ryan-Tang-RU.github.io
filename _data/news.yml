@@ -1,6 +1,9 @@
 # News, ported from the Google Sites original. `tag` renders as the bracketed [paper]/[award] label.
 - date: 12/2026
   tag: grant
+  text: Our project was accepted into the <b>Anthropic AI for Science</b> program, with up to $25,000 in credits. Thanks to Anthropic for the support!
+- date: 12/2026
+  tag: grant
   text: We received another <b>AMD University Program AI &amp; HPC Cluster</b> compute allocation for 2027, supporting our work on online failure prediction for vision-language agents. Thanks to AMD!
 - date: 12/2026
   tag: paper
