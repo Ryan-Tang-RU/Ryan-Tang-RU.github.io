@@ -62,4 +62,4 @@ projects:
     follow neurites, verifier agents flag likely errors, refiner agents fix them,
     and every verified correction trains the next round. The page lets you drag to
     reveal its traces on real neurons, compare them with expert manual tracing, and
-    read off morphology features. In collaboration with <b>Prof. Pang&rsquo;s lab</b>.
+    read off morphology features. In collaboration with the lab of <a href="https://rwjms.rutgers.edu/people/zhiping-pang"><b>Prof. Zhiping Pang</b></a>, Rutgers Robert Wood Johnson Medical School.
