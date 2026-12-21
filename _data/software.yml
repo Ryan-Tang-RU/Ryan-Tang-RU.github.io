@@ -52,7 +52,7 @@ projects:
     resilience, and infrastructure planning.
     We thank our collaborators <b>Prof. Yingjie Chen</b>, <b>Prof. Songlin Fei</b>, and
     <b>Prof. Jinha Jung</b> at Purdue University for their support.
-- title: Self-Improving Multi-Agent Neuron Tracing
+- title: 'NeuronTracer: Self-Improving Multi-Agent Neuron Tracing'
   url: software/neuron-trace/
   date: 2026
   status: in development
@@ -60,6 +60,6 @@ projects:
     A multi-agent system that reconstructs neuron morphology from microscopy and
     keeps improving itself through recursive self-improvement (RSI): tracer agents
     follow neurites, verifier agents flag likely errors, refiner agents fix them,
-    and every verified correction trains the next round. The page has an interactive
-    demo: drag to trace a neuron and read off its morphology features.
-    In collaboration with <b>Prof. Pang&rsquo;s lab</b>.
+    and every verified correction trains the next round. The page lets you drag to
+    reveal its traces on real neurons, compare them with expert manual tracing, and
+    read off morphology features. In collaboration with <b>Prof. Pang&rsquo;s lab</b>.

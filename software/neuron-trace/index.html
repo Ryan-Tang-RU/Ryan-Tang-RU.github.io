@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Self-Improving Multi-Agent Neuron Tracing</title>
-<meta name="description" content="A multi-agent system that traces neuron morphology from microscopy and improves itself round after round: tracer, verifier and refiner agents, with every verified correction fed back as training signal.">
-<meta property="og:title" content="Self-Improving Multi-Agent Neuron Tracing">
+<title>NeuronTracer: Self-Improving Multi-Agent Neuron Tracing</title>
+<meta name="description" content="NeuronTracer, a multi-agent system that traces neuron morphology from microscopy and improves itself through recursive self-improvement. Drag to compare its traces with expert manual tracing on real neurons.">
+<meta property="og:title" content="NeuronTracer: Self-Improving Multi-Agent Neuron Tracing">
 <meta property="og:description" content="A multi-agent system that traces neuron morphology from microscopy and improves itself round after round.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.ruixiangtang.net/software/neuron-trace/">
+<meta property="og:image" content="https://www.ruixiangtang.net/software/neuron-trace/img/ex1_ours.jpg">
 <link rel="canonical" href="https://www.ruixiangtang.net/software/neuron-trace/">
 <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
 <style>
@@ -17,8 +18,6 @@
   --card:#f7f4ee; --accent:#a5402f; --link:#1155cc;
   --sans:Roboto,Arial,Helvetica,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  /* overlay palette, drawn on the dark micrograph in both themes */
-  --c-trace:#ff5fd2; --c-branch:#4fd6ff; --c-term:#ffc84d;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --ink:#e8eaed; --ink-2:#c3c7cc; --muted:#9aa0a6; --rule:#3a3d42; --paper:#16181b;
@@ -40,272 +39,154 @@ h1{font-size:clamp(26px,4.2vw,36px);line-height:1.2;margin:14px 0 6px;font-weigh
 .meta{color:var(--muted);font-size:15px;margin:0 0 18px}
 .pill{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;
   padding:2px 9px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);
-  vertical-align:2px;margin-left:6px}
-.lead{font-size:17.5px;color:var(--ink);max-width:62em}
-h2{font-size:21px;margin:36px 0 6px}
-.cap{color:var(--ink-2);margin:0 0 12px;max-width:62em}
-  margin:16px 0 4px;padding:0;list-style:none}
+  vertical-align:4px;margin-left:6px}
+.lead{font-size:17.5px;max-width:62em}
+h2{font-size:21px;margin:34px 0 6px}
+.cap{color:var(--ink-2);margin:0 0 14px;max-width:62em}
 
-.stage{background:#05080b;border-radius:12px;overflow:hidden;position:relative}
-canvas{display:block;width:100%;height:auto;touch-action:pan-y}
-.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
-.btn{font:600 14px var(--sans);padding:7px 14px;border-radius:8px;cursor:pointer;
-  border:1px solid var(--rule);background:var(--card);color:var(--ink)}
-.btn:hover{border-color:var(--muted)}
-.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.slider{flex:1;min-width:200px;display:flex;align-items:center;gap:10px}
-.slider label{font-size:13px;color:var(--muted);white-space:nowrap}
-input[type=range]{flex:1;accent-color:#d63fae;height:28px;cursor:grab}
-input[type=range]:active{cursor:grabbing}
-.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
-@media (max-width:640px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.demo{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.demo{grid-template-columns:1fr}}
+.stage{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#000;
+  cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.stage .over{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.bar{position:absolute;top:0;bottom:0;left:var(--p);width:0;pointer-events:none}
+.bar::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff;
+  box-shadow:0 0 6px rgba(0,0,0,.6)}
+.knob{position:absolute;top:50%;left:-19px;width:38px;height:38px;margin-top:-19px;border-radius:50%;
+  background:#fff;color:#222;display:flex;align-items:center;justify-content:center;
+  font:700 15px var(--sans);box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.tag{position:absolute;top:10px;font:600 12px var(--sans);color:#fff;background:rgba(0,0,0,.55);
+  padding:3px 8px;border-radius:6px;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{font:600 14px var(--sans);padding:7px 13px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#d0342c;height:26px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:6px}
+.legend svg{vertical-align:-3px;margin-right:5px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .feat div{background:var(--card);border-radius:10px;padding:12px 14px}
-.feat b{display:block;font:600 22px/1.2 var(--mono);color:var(--ink)}
+.feat b{display:block;font:600 22px/1.2 var(--mono)}
 .feat span{font-size:13px;color:var(--muted)}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:10px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;
-  vertical-align:-1px;border:2px solid currentColor;background:transparent}
-.legend .sq{border-radius:2px;transform:rotate(45deg) scale(.85)}
-.legend .ln{width:18px;height:0;border:0;border-top:3px solid currentColor;border-radius:0;vertical-align:3px}
-.legend .dash{border-top-style:dashed}
-
+.feat em{display:block;font-style:normal;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.fh{font-size:15px;font-weight:700;margin:0 0 4px}
+.fs{font-size:13px;color:var(--muted);margin:0 0 10px}
 .note{margin-top:40px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <a class="back" href="../../software.html">&larr; Software</a>
-<h1>Self-Improving Multi-Agent Neuron Tracing <span class="pill">in development</span></h1>
+<h1>NeuronTracer: Self-Improving Multi-Agent Neuron Tracing <span class="pill">in development</span></h1>
 <p class="meta">2026 &middot; In collaboration with Prof. Pang&rsquo;s lab</p>
 
 <p class="lead">Reconstructing a neuron&rsquo;s full morphology from microscopy, every dendrite,
-branch point and axon terminal, is still one of the slowest steps in neuroscience, and much of it
-is done by hand. We are building a <b>multi-agent system</b> that traces neurons and keeps getting
-better at it on its own, through <b>recursive self-improvement (RSI)</b>: tracer agents follow
-neurites from the soma, verifier agents flag likely errors, refiner agents fix them, and every
-verified correction becomes training signal for the next round.</p>
-
+branch point and terminal, is still one of the slowest steps in neuroscience, and much of it is
+done by hand. We are building <b>NeuronTracer</b>, a <b>multi-agent system</b> that traces neurons
+and keeps getting better at it on its own, through <b>recursive self-improvement (RSI)</b>:
+tracer agents follow neurites from the soma, verifier agents flag likely errors, refiner agents fix
+them, and every verified correction becomes training signal for the next round.</p>
 
 <h2>Drag to trace</h2>
-<p class="cap">Drag the bar to the right to follow the tracer from the soma outward. Branch points
-and terminals are marked as the trace reaches them.</p>
-<div class="stage"><canvas id="c1" width="900" height="560" aria-label="Synthetic neuron micrograph with a trace that grows as the slider moves"></canvas></div>
-<div class="ctrl">
-  <button class="btn" id="play1" type="button">&#9654; Play</button>
-  <div class="slider"><label for="s1">Tracing</label>
-    <input type="range" id="s1" min="0" max="1000" value="0" aria-label="Tracing progress"></div>
-</div>
-<div class="legend">
-  <span style="color:var(--c-trace)"><i class="ln"></i>trace</span>
-  <span style="color:var(--ink)"><i></i>soma</span>
-  <span style="color:var(--c-branch)"><i></i>branch point</span>
-  <span style="color:var(--c-term)"><i class="sq"></i>terminal</span>
+<p class="cap">Real neurons. Drag the bar to the right to reveal the trace, and switch between
+NeuronTracer and an expert&rsquo;s manual tracing.</p>
+<div class="demo">
+  <div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Example">
+        <button type="button" data-ex="ex1" aria-pressed="true">Neuron 1</button>
+        <button type="button" data-ex="ex2" aria-pressed="false">Neuron 2</button>
+        <button type="button" data-ex="ex3" aria-pressed="false">Neuron 3</button>
+      </div>
+      <div class="seg" role="group" aria-label="Trace">
+        <button type="button" data-view="ours" aria-pressed="true">NeuronTracer</button>
+        <button type="button" data-view="manual" aria-pressed="false">Manual</button>
+      </div>
+    </div>
+    <div class="stage" id="stage" style="--p:45%">
+      <img id="im-in" src="img/ex1_input.jpg" alt="Fluorescence image of a neuron" width="1024" height="1024">
+      <img id="im-ov" class="over" src="img/ex1_ours.jpg" alt="The same neuron with its trace overlaid" width="1024" height="1024">
+      <span class="tag l" id="tag-l">NeuronTracer</span><span class="tag r">Input</span>
+      <div class="bar"><div class="knob" aria-hidden="true">&#8596;</div></div>
+    </div>
+    <input type="range" id="p" min="0" max="100" step="0.1" value="45" aria-label="Reveal the trace">
+    <div class="legend" id="legend">
+      <span><svg width="18" height="8"><line x1="1" y1="4" x2="17" y2="4" stroke="#e8302a" stroke-width="2.5"/></svg>trace</span>
+      <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#e8302a" stroke-width="2"/></svg>soma</span>
+      <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#e3c400" stroke-width="2"/></svg>branch point</span>
+      <span class="o"><svg width="14" height="14"><path d="M2 2L12 12M12 2L2 12" stroke="#2f6fe0" stroke-width="2.5"/></svg>crossing</span>
+      <span class="o"><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#22c55e"/></svg>terminal</span>
+    </div>
+  </div>
+  <div>
+    <p class="fh">Morphology features</p>
+    <p class="fs">Measured from the trace in the revealed region, and updated as you drag.</p>
+    <div class="feat" aria-live="polite">
+      <div><b id="f-len">0</b><span>trace length (px)</span><em id="m-len"></em></div>
+      <div><b id="f-br">0</b><span>branch points</span><em id="m-br"></em></div>
+      <div><b id="f-cr">0</b><span>crossings resolved</span></div>
+      <div><b id="f-te">0</b><span>terminals</span></div>
+      <div><b id="f-so">&ndash;</b><span>soma area (px&sup2;)</span></div>
+      <div><b id="f-ag">&ndash;</b><span>length vs. manual</span></div>
+    </div>
+  </div>
 </div>
 
-
-<h2>Morphology features</h2>
-<p class="cap">Computed from the trace so far, and updated as you drag.</p>
-<div class="feat" aria-live="polite">
-  <div><b id="f-len">0</b><span>total length (&micro;m)</span></div>
-  <div><b id="f-prim">0</b><span>primary neurites</span></div>
-  <div><b id="f-br">0</b><span>branch points</span></div>
-  <div><b id="f-te">0</b><span>terminals</span></div>
-  <div><b id="f-ord">0</b><span>max branch order</span></div>
-  <div><b id="f-path">0</b><span>max path distance (&micro;m)</span></div>
-  <div><b id="f-soma">0</b><span>soma diameter (&micro;m)</span></div>
-  <div><b id="f-sholl">0</b><span>Sholl peak (crossings)</span></div>
-</div>
-
-<p class="note">The neuron on this page is synthetic, drawn procedurally for illustration. It is not
-data or results from the project.</p>
+<p class="note">Example images and manual tracings are from our collaborators. Features are measured
+from the traces shown above, in image pixels, and are approximate.</p>
 </div>
 
 <script>
 (function(){
 "use strict";
-var W=900,H=560,STEP=5,UM=0.5; // UM: micrometres per pixel for the synthetic scale
-var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// ---------- deterministic random
-function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
-  var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;
-  return((t^t>>>14)>>>0)/4294967296;};}
-var R=rng(20261221);
-
-// ---------- grow a neuron as a tree of points
-var N=[];
-function add(x,y,p,br,w){
-  var d=p<0?0:N[p].d+Math.hypot(x-N[p].x,y-N[p].y);
-  N.push({x:x,y:y,p:p,d:d,br:br,w:w,kids:[]});
-  if(p>=0)N[p].kids.push(N.length-1);
-  return N.length-1;
+var F={"ex1":{"ours":{"len":[55,108,157,206,251,291,329,362,398,441,486,527,573,608,641,671,701,732,765,800,833,867,893,924,961,996,1042,1082,1120,1157,1196,1232,1268,1306,1345,1383,1430,1462,1496,1537,1570,1607,1640,1672,1705,1739,1777,1821,1862,1903,1935,1972,2046,2100,2154,2206,2265,2324,2383,2439,2489,2549,2603,2664,2710,2766,2838,2913,2978,3040,3094,3139,3191,3246,3282,3317,3373,3425,3475,3536,3578,3619,3661,3702,3743,3784,3822,3862,3900,3941,3985,4018,4067,4103,4165,4205,4242,4283,4317,4355,4400,4429,4480,4511,4550,4583,4608,4634,4659,4680,4699,4718,4757,4793,4841,4891,4913,4943,4979,5009,5041,5067,5094,5122,5151,5191,5227,5255,5285,5412,5493,5543,5617,5658,5685,5732,5755,5808,5882,5958,6033,6103,6179,6245,6305,6341,6382,6429,6495,6551,6602,6656,6718,6749,6779,6812,6894,6974,7066,7137,7180,7207,7244,7293,7337,7381,7431,7471,7508,7547,7581,7613,7660,7702,7756,7807,7843,7886,7914,7953,7994,8029,8055,8085,8122,8182,8218,8270,8352,8474,8544,8710,8785,8829,8867,8895,8923,8958,8996,9033,9074,9116,9160,9198,9240,9279,9316,9361,9407,9447,9495,9535,9572,9611,9651,9690,9728,9769,9802,9835,9863,9892,9919,9946,9978,10009,10045,10081,10113,10145,10177,10207,10235,10264,10293,10321,10349,10380,10408,10438,10459,10479,10496,10512,10532,10556,10575,10599,10623,10647,10671,10695,10719,10743,10767,10789],"br":[[471.0,155.0],[521.0,253.0],[552.9,262.5],[756.0,271.0],[401.0,285.0],[156.0,295.0],[737.0,297.0],[689.1,302.1],[709.0,329.0],[524.0,368.0],[230.0,397.0],[304.0,397.0],[425.0,397.0],[898.0,410.0],[653.0,442.0],[381.0,448.0],[699.0,449.0],[14.0,452.0],[830.0,460.0],[792.0,510.0],[16.0,511.0],[709.0,514.0],[984.1,573.0],[974.9,573.0],[62.0,610.0],[581.0,706.0],[791.0,870.0],[763.9,889.1],[642.0,977.0]],"cr":[[462.0,10.0],[558.0,166.0],[581.0,188.0],[544.0,223.0],[300.0,256.0],[369.0,258.0],[397.0,264.0],[249.0,265.0],[520.0,271.0],[549.0,276.0],[682.0,295.0],[29.0,342.0],[206.0,368.0],[862.0,409.0],[315.0,440.0],[259.0,446.0],[742.0,513.0],[971.0,573.0],[775.0,876.0],[640.0,962.0]],"te":[[209.0,27.0],[622.0,28.0],[883.0,72.0],[247.0,89.0],[535.8,233.3],[778.0,273.0],[161.8,287.9],[158.4,292.1],[708.0,341.2],[687.0,360.0],[928.0,377.0],[851.8,406.2],[874.0,412.0],[321.0,470.0],[182.0,472.0],[91.0,487.0],[670.0,548.0],[961.7,571.3],[108.0,602.0],[63.0,610.0],[968.0,721.0],[849.0,742.0],[768.0,855.0]],"soma":26468,"soma_c":[512,512]},"manual":{"len":[57,114,167,216,268,317,356,401,445,492,555,602,647,694,741,783,819,867,909,943,981,1012,1055,1090,1124,1161,1198,1245,1286,1324,1363,1399,1435,1473,1510,1550,1591,1628,1664,1705,1741,1776,1808,1843,1876,1911,1951,1990,2035,2078,2116,2157,2226,2319,2378,2432,2477,2551,2612,2670,2719,2791,2849,2922,2977,3038,3108,3164,3244,3303,3352,3401,3451,3507,3557,3606,3664,3713,3771,3839,3890,3940,3983,4027,4067,4112,4149,4188,4231,4273,4322,4370,4417,4470,4536,4583,4653,4697,4739,4796,4841,4873,4926,4982,5039,5081,5114,5141,5163,5186,5212,5233,5272,5298,5377,5414,5440,5473,5504,5541,5570,5594,5622,5652,5681,5725,5755,5786,5822,5930,6001,6035,6124,6161,6190,6235,6255,6285,6340,6451,6551,6608,6696,6742,6835,6890,6931,6974,7032,7134,7194,7249,7331,7388,7435,7498,7583,7666,7775,7882,7932,7967,8006,8060,8109,8165,8212,8267,8308,8348,8388,8428,8464,8503,8548,8601,8633,8693,8734,8796,8833,8865,8898,8928,8974,9025,9089,9152,9225,9355,9449,9618,9703,9758,9796,9837,9863,9893,9924,9965,9998,10038,10077,10113,10150,10184,10220,10253,10298,10332,10372,10408,10445,10484,10523,10565,10594,10622,10654,10688,10718,10742,10762,10783,10807,10831,10852,10874,10898,10922,10946,10970,10994,11019,11043,11067,11091,11116,11141,11166,11191,11212,11232,11254,11280,11304,11328,11354,11378,11402,11426,11451,11476,11501,11525,11549],"br":[[473.0,161.0],[562.0,250.0],[776.0,267.0],[756.0,268.0],[403.0,296.5],[729.0,301.0],[159.0,305.5],[710.0,327.5],[528.0,345.0],[425.0,393.0],[280.0,434.0],[653.0,438.0],[20.0,454.0],[706.0,454.0],[97.9,484.0],[327.0,498.0],[275.0,499.0],[219.0,502.0],[798.0,505.0],[69.1,608.5],[584.0,703.0],[772.0,864.0],[637.1,970.3]]}},"ex2":{"ours":{"len":[26,44,61,80,97,115,132,152,177,200,231,259,283,309,336,364,393,420,445,476,507,546,580,613,661,703,742,786,827,870,917,962,1009,1054,1110,1149,1207,1252,1302,1359,1403,1449,1505,1559,1609,1650,1691,1742,1787,1835,1881,1928,1977,2013,2053,2098,2143,2187,2233,2282,2332,2375,2419,2464,2515,2564,2619,2673,2732,2791,2858,2923,2993,3062,3118,3172,3219,3259,3306,3378,3423,3490,3557,3626,3681,3740,3800,3870,3971,4068,4160,4317,4407,4485,4571,4647,4721,4787,4864,4947,5039,5114,5196,5252,5307,5363,5397,5432,5474,5516,5596,5648,5711,5814,5858,5892,5928,5951,5981,6027,6051,6077,6114,6146,6179,6273,6342,6369,6399,6447,6542,6613,6663,6727,6791,6834,6894,6927,6984,7028,7079,7116,7144,7177,7202,7232,7263,7297,7328,7361,7396,7445,7546,7604,7647,7733,7794,7829,7868,7914,7945,7979,8026,8064,8100,8126,8156,8186,8214,8242,8266,8298,8335,8383,8404,8426,8449,8470,8488,8506,8523,8542,8558,8576,8592,8611,8632,8651,8672,8698,8724,8753,8775,8798,8819,8845,8874,8912,8947,8989,9037,9158,9337,9344,9359,9373,9385,9401,9417,9433,9449,9465,9481,9497,9513,9529,9544,9556,9568,9579,9589,9601,9613,9625,9637,9645,9653,9661,9669,9677,9685,9693,9701,9709,9717,9725,9733,9741,9749,9757,9765,9773,9781,9788,9792,9801,9811,9819,9827,9835,9843,9851,9859,9867,9875,9882],"br":[[395.0,7.9],[209.0,22.0],[153.0,40.0],[502.0,50.0],[159.0,87.0],[190.1,122.2],[535.0,122.0],[367.0,168.0],[6.0,176.0],[548.0,176.0],[780.0,229.0],[346.0,290.0],[476.0,318.0],[806.0,395.0],[368.0,405.0],[743.0,450.0],[443.0,455.0],[138.0,465.0],[158.0,483.0],[386.0,499.0],[422.0,562.0],[329.0,565.0],[250.3,574.3],[260.2,578.5],[254.5,584.2],[394.0,617.0],[608.0,629.0],[168.0,631.0],[494.0,669.0],[819.0,712.0],[624.0,713.0],[323.0,721.0],[430.0,766.0],[657.0,789.0],[403.0,792.0],[346.0,796.0],[317.0,798.0],[552.0,818.0],[403.0,819.0],[685.0,819.0],[410.0,859.0]],"cr":[[138.0,4.5],[459.0,32.0],[182.0,109.0],[244.0,198.0],[975.0,492.0],[255.0,579.0],[310.0,699.0],[321.0,748.0],[364.0,756.0],[613.0,788.0],[609.0,822.0]],"te":[[649.0,7.0],[138.0,12.0],[217.8,18.1],[213.0,20.2],[458.2,26.0],[454.4,30.6],[464.3,33.7],[460.4,38.0],[152.7,44.2],[151.7,49.2],[107.0,55.0],[167.7,80.5],[181.0,86.0],[373.0,108.0],[234.4,194.2],[510.0,341.0],[99.0,361.0],[329.0,434.0],[103.0,445.0],[643.5,527.5],[333.0,530.0],[210.5,537.5],[375.0,577.0],[255.8,574.9],[261.6,579.0],[258.0,579.0],[187.0,627.0],[29.0,662.0],[325.0,708.9],[872.0,712.0],[880.0,720.0],[559.0,742.0],[80.0,745.0],[324.5,764.0],[641.0,777.0],[376.0,790.0],[387.5,815.5],[449.0,829.0],[584.0,830.0],[37.0,843.0],[562.0,863.0],[477.0,873.0],[621.0,877.0],[814.0,911.0],[634.0,946.0],[367.0,964.0]],"soma":20018,"soma_c":[512,512]},"manual":{"len":[21,43,60,82,106,129,151,173,201,229,262,295,326,355,386,416,445,472,497,530,571,610,649,695,749,793,842,886,929,978,1026,1074,1120,1171,1216,1266,1346,1396,1438,1496,1544,1618,1667,1724,1768,1816,1866,1915,1986,2038,2098,2158,2198,2240,2285,2328,2376,2417,2459,2501,2543,2605,2654,2707,2770,2823,2877,2934,2989,3054,3126,3191,3254,3353,3429,3500,3561,3609,3676,3793,3911,4012,4081,4153,4215,4277,4349,4423,4505,4625,4779,4986,5075,5166,5287,5390,5486,5548,5638,5728,5831,5905,5970,6022,6065,6105,6140,6163,6203,6256,6317,6391,6451,6518,6618,6687,6723,6747,6776,6833,6865,6906,6944,6998,7045,7143,7215,7248,7290,7328,7433,7515,7561,7657,7701,7767,7824,7901,7946,7996,8054,8099,8127,8154,8180,8207,8243,8274,8296,8320,8350,8382,8458,8539,8592,8648,8695,8728,8763,8815,8846,8884,8940,8976,9018,9041,9071,9098,9125,9154,9179,9204,9247,9293,9315,9336,9359,9379,9398,9416,9433,9451,9469,9485,9501,9521,9539,9561,9584,9613,9633,9663,9688,9713,9736,9761,9786,9844,9884,9924,9967,10045,10206,10280,10296,10312,10328,10344,10360,10376,10393,10409,10425,10441,10457,10473,10489,10502,10514,10526,10538,10550,10562,10574,10586,10598,10610,10622,10634,10646,10656,10664,10672,10680,10688,10696,10704,10712,10720,10728,10736,10744,10752,10760,10769,10777,10785,10793,10801,10808,10813,10820,10825,10838,10851,10864],"br":[[392.8,3.0],[403.3,3.3],[491.0,61.0],[554.7,154.6],[2.5,173.0],[429.1,227.6],[789.0,251.0],[348.0,282.0],[1002.5,329.5],[522.0,338.0],[366.0,396.0],[803.0,398.0],[432.0,448.0],[742.0,451.0],[382.0,506.0],[205.9,535.5],[338.0,569.0],[407.5,572.0],[391.0,618.0],[191.0,619.0],[169.0,630.0],[616.0,642.0],[497.0,663.0],[493.0,690.0],[625.0,710.0],[79.0,752.0],[429.0,763.0],[657.0,790.0],[398.8,803.4],[611.0,793.0],[681.0,818.0],[407.0,867.0]]}},"ex3":{"ours":{"len":[16,32,53,73,93,113,133,153,173,193,213,233,253,273,293,313,333,353,373,393,413,434,454,474,494,516,536,560,581,602,623,643,666,694,720,746,772,796,823,851,884,916,946,978,1011,1038,1067,1097,1131,1159,1191,1220,1254,1290,1345,1389,1450,1496,1534,1574,1608,1642,1687,1735,1773,1807,1844,1878,1919,1964,2006,2042,2088,2147,2192,2237,2273,2309,2345,2384,2421,2460,2497,2532,2566,2604,2674,2826,2863,2884,2908,2938,2966,3001,3024,3043,3127,3224,3266,3303,3340,3378,3426,3459,3502,3536,3572,3599,3618,3640,3661,3680,3696,3712,3730,3744,3768,3799,3832,3867,3897,3922,3951,3984,4006,4045,4090,4136,4168,4192,4220,4271,4310,4346,4385,4405,4422,4443,4466,4489,4515,4548,4575,4601,4636,4760,4839,4930,4992,5027,5059,5104,5152,5197,5249,5293,5340,5380,5427,5475,5551,5594,5689,5756,5809,5865,5946,6010,6069,6132,6200,6268,6321,6399,6488,6554,6597,6638,6684,6715,6751,6779,6802,6818,6852,6884,6914,6945,6979,7013,7046,7082,7116,7146,7175,7198,7211,7227,7243,7259,7275,7292,7308,7324,7341,7358,7376,7393,7410,7423,7444,7474,7500,7525,7552,7576,7603,7623,7644,7670,7688,7712,7734,7761,7789,7810,7844,7866,7894,7922,7945,7969,7983,7995,8004,8012,8020,8028,8036,8044,8052,8060,8068,8076,8084,8092,8100,8108,8116,8124,8132,8140,8148,8156,8164,8171],"br":[[596.1,138.2],[290.0,172.0],[589.0,247.0],[843.0,266.0],[352.5,295.6],[428.0,298.0],[362.4,299.5],[779.0,310.0],[303.0,311.0],[357.2,305.0],[541.0,349.0],[522.0,377.0],[652.0,439.0],[538.0,441.0],[214.0,510.0],[642.0,523.0],[354.0,532.0],[501.0,634.0],[608.0,644.0],[456.0,697.0],[376.0,771.0],[347.0,831.0],[703.0,887.0],[176.0,955.0],[343.0,979.0]],"cr":[[590.0,128.0],[732.0,170.0],[358.0,300.0],[239.0,707.0]],"te":[[868.0,35.0],[4.2,53.0],[208.0,53.0],[271.0,80.0],[552.5,123.5],[731.5,165.6],[727.6,169.5],[736.8,171.1],[732.8,175.5],[694.0,233.0],[365.1,300.7],[155.0,319.0],[645.0,397.0],[151.0,599.0],[678.0,638.0],[940.0,797.0],[536.0,798.0],[216.0,821.0],[697.0,912.0],[696.0,954.0]],"soma":9051,"soma_c":[512,512]},"manual":{"len":[17,33,49,65,81,97,113,129,145,161,177,193,209,225,241,257,273,289,305,321,337,353,369,385,402,424,444,465,489,511,531,551,575,600,630,665,699,727,755,795,828,862,894,929,956,983,1013,1044,1081,1112,1144,1180,1221,1258,1306,1354,1415,1457,1497,1540,1583,1625,1668,1727,1764,1797,1832,1867,1930,1973,2015,2057,2099,2155,2227,2272,2308,2347,2382,2415,2455,2497,2532,2566,2598,2648,2745,2888,2948,2985,3017,3067,3093,3119,3149,3172,3256,3347,3393,3433,3467,3510,3545,3594,3631,3672,3709,3739,3756,3772,3794,3818,3833,3852,3865,3885,3915,3950,3983,4017,4051,4081,4113,4141,4167,4211,4257,4302,4345,4371,4407,4455,4486,4555,4588,4608,4628,4646,4671,4695,4729,4772,4801,4829,4866,5003,5073,5153,5220,5252,5283,5345,5392,5434,5490,5538,5580,5614,5669,5743,5798,5837,5923,6004,6051,6111,6167,6251,6305,6378,6451,6511,6572,6689,6790,6877,6929,6970,7012,7043,7078,7108,7146,7168,7194,7227,7254,7290,7336,7365,7393,7431,7467,7494,7515,7543,7564,7578,7595,7611,7627,7643,7659,7675,7696,7714,7733,7751,7764,7782,7801,7832,7858,7886,7915,7938,7959,7992,8015,8043,8069,8095,8123,8150,8181,8215,8243,8276,8304,8339,8369,8389,8406,8415,8423,8431,8439,8447,8455,8464,8472,8480,8488,8496,8505,8513,8522,8530,8538,8546,8554,8562,8570,8578,8586,8593],"br":[[596.0,139.0],[301.0,187.0],[592.0,248.5],[838.0,269.0],[430.0,300.0],[314.0,310.0],[783.0,311.0],[538.0,354.0],[522.0,379.0],[532.0,438.0],[652.0,443.0],[607.0,483.0],[221.0,508.0],[355.0,528.0],[502.0,634.0],[453.0,698.0],[373.5,768.5],[341.5,830.0],[701.0,892.0],[176.0,955.0],[342.0,990.0]]}}};
+var BIN=4,ex="ex1",view="ours";
+var st=document.getElementById("stage"),rg=document.getElementById("p");
+var inImg=document.getElementById("im-in"),ov=document.getElementById("im-ov");
+function upto(cum,x){var i=Math.min(cum.length-1,Math.floor(x/BIN));return i<0?0:cum[i];}
+function count(pts,x){var n=0;for(var i=0;i<pts.length;i++)if(pts[i][0]<=x)n++;return n;}
+function set(id,v){document.getElementById(id).textContent=v;}
+function fmt(n){return n.toLocaleString("en-US");}
+function update(){
+  var p=+rg.value;st.style.setProperty("--p",p+"%");
+  var x=1024*p/100,o=F[ex].ours,m=F[ex].manual;
+  var lo=upto(o.len,x),lm=upto(m.len,x),showO=view==="ours";
+  set("f-len",fmt(showO?lo:lm));
+  set("f-br",count(showO?o.br:m.br,x));
+  set("m-len",showO?"manual: "+fmt(lm):"NeuronTracer: "+fmt(lo));
+  set("m-br",showO?"manual: "+count(m.br,x):"NeuronTracer: "+count(o.br,x));
+  set("f-cr",showO?count(o.cr,x):"\u2013");
+  set("f-te",showO?count(o.te,x):"\u2013");
+  set("f-so",showO&&x>=o.soma_c[0]?fmt(o.soma):"\u2013");
+  set("f-ag",lm>200?Math.round(100*lo/lm)+"%":"\u2013");
 }
-var SOMA={x:300,y:300,r:17};
-var soma=add(SOMA.x,SOMA.y,-1,1,0);
-var segs=[]; // each: {nodes:[...], depth}
-function inb(x,y){return x>18&&x<W-18&&y>18&&y<H-18;}
-function branch(from,a,depth,len,br,w,maxD,curl){
-  var i=from,steps=Math.max(4,Math.round(len/STEP)),seg={nodes:[],depth:depth};
-  for(var s=0;s<steps;s++){
-    a+=(R()-0.5)*curl;
-    var n=N[i],x=n.x+Math.cos(a)*STEP,y=n.y+Math.sin(a)*STEP;
-    if(!inb(x,y))break;
-    i=add(x,y,i,br*(0.85+0.3*R()),w);
-    seg.nodes.push(i);
-  }
-  segs.push(seg);
-  if(seg.nodes.length>3&&depth<maxD&&R()>0.12){
-    var sp=0.35+0.35*R();
-    branch(i,a-sp,depth+1,len*(0.6+0.25*R()),br*(0.72+0.25*R()),w*0.78,maxD,curl);
-    branch(i,a+sp,depth+1,len*(0.6+0.25*R()),br*(0.72+0.25*R()),w*0.78,maxD,curl);
-  }
-  return seg;
+function load(){
+  inImg.src="img/"+ex+"_input.jpg";ov.src="img/"+ex+"_"+view+".jpg";
+  document.getElementById("tag-l").textContent=view==="ours"?"NeuronTracer":"Manual";
+  document.querySelectorAll("#legend .o").forEach(function(e){e.style.display=view==="ours"?"":"none";});
+  document.querySelectorAll("[data-ex]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.ex===ex));});
+  document.querySelectorAll("[data-view]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.view===view));});
+  update();
 }
-var prim=[-2.75,-1.95,-1.15,1.25,2.05,2.85];
-var primSegs=[];
-prim.forEach(function(a){
-  a+=(R()-0.5)*0.3;
-  var s=add(SOMA.x+Math.cos(a)*SOMA.r,SOMA.y+Math.sin(a)*SOMA.r,soma,1,3.2);
-  primSegs.push(branch(s,a,0,70+40*R(),0.95,3.2,3,0.32));
-});
-// axon: long, thin, to the right, with two collaterals
-var ax0=add(SOMA.x+SOMA.r,SOMA.y+3,soma,0.9,1.9);
-var axon=branch(ax0,0.08,0,470,0.85,1.9,0,0.16);
-var collat=[];
-[0.38,0.68].forEach(function(f,k){
-  var at=axon.nodes[Math.floor(axon.nodes.length*f)];
-  collat.push(branch(at,k?0.95:-0.9,1,120,0.7,1.4,2,0.3));
-});
-
-// structural sets
-var branchPts=[],terms=[];
-N.forEach(function(n,i){ if(i===soma)return;
-  if(n.kids.length>=2)branchPts.push(i); else if(n.kids.length===0)terms.push(i);});
-var maxD=0;N.forEach(function(n){if(n.d>maxD)maxD=n.d;});
-// branch order: 1 on each primary neurite, +1 past every branch point
-N.forEach(function(n,i){n.ord=n.p<0?0:(n.p===soma?1:N[n.p].ord+(N[n.p].kids.length>=2?1:0));
-  n.r=Math.hypot(n.x-SOMA.x,n.y-SOMA.y);});
-function subtree(i){var out=[],st=[i];while(st.length){var k=st.pop();out.push(k);
-  N[k].kids.forEach(function(c){st.push(c);});}return out;}
-function inSet(set){var m={};set.forEach(function(k){m[k]=1;});return m;}
-
-// faint background fibers, so the image is not just the one cell
-function walk(x,y,a,n,curl){var p=[];for(var i=0;i<n;i++){a+=(R()-0.5)*curl;
-  x+=Math.cos(a)*STEP;y+=Math.sin(a)*STEP;if(!inb(x,y))break;p.push({x:x,y:y});}return p;}
-var bg=[];for(var b=0;b<5;b++)bg.push(walk(R()*W,R()*H,R()*6.28,90,0.1));
-
-// ---------- render the synthetic micrograph once
-var S=2,img=document.createElement("canvas");img.width=W*S;img.height=H*S;
-(function(){
-  var g=img.getContext("2d");g.scale(S,S);
-  g.fillStyle="#04070a";g.fillRect(0,0,W,H);
-  for(var h=0;h<7;h++){var x=R()*W,y=R()*H,r=80+R()*160,
-    gr=g.createRadialGradient(x,y,0,x,y,r);
-    gr.addColorStop(0,"rgba(40,90,60,0.10)");gr.addColorStop(1,"rgba(0,0,0,0)");
-    g.fillStyle=gr;g.fillRect(0,0,W,H);}
-  g.lineCap="round";g.lineJoin="round";
-  function stroke(pts,w,br){
-    [[3.2,0.06],[1.9,0.16],[1,0.85]].forEach(function(pass){
-      g.strokeStyle="rgba(120,255,170,"+(pass[1]*br)+")";g.lineWidth=Math.max(0.6,w*pass[0]);
-      g.beginPath();g.moveTo(pts[0].x,pts[0].y);
-      for(var i=1;i<pts.length;i++)g.lineTo(pts[i].x,pts[i].y);g.stroke();});
-  }
-  bg.forEach(function(p){if(p.length>2)stroke(p,1.3,0.28);});
-  N.forEach(function(n,i){ if(n.p<0)return; var p=N[n.p];
-    stroke([p,n],n.w,Math.min(1,n.br));
-    if(n.w>1.5&&R()<0.18){ // spines
-      var a=R()*6.28;g.fillStyle="rgba(150,255,190,"+(0.5*n.br)+")";
-      g.beginPath();g.arc(n.x+Math.cos(a)*3,n.y+Math.sin(a)*3,1.1,0,6.29);g.fill();}
-  });
-  var sg=g.createRadialGradient(SOMA.x,SOMA.y,2,SOMA.x,SOMA.y,SOMA.r+10);
-  sg.addColorStop(0,"rgba(200,255,215,0.95)");sg.addColorStop(0.6,"rgba(120,255,170,0.75)");
-  sg.addColorStop(1,"rgba(120,255,170,0)");
-  g.fillStyle=sg;g.beginPath();g.arc(SOMA.x,SOMA.y,SOMA.r+10,0,6.29);g.fill();
-  // sensor noise and speckle
-  var id=g.getImageData(0,0,W*S,H*S),d=id.data,nr=rng(99);
-  for(var q=0;q<d.length;q+=4){
-    var z=(nr()+nr()+nr()-1.5)*22;
-    if(nr()<0.0007)z+=90;
-    d[q]=Math.max(0,Math.min(255,d[q]+z*0.55));
-    d[q+1]=Math.max(0,Math.min(255,d[q+1]+z));
-    d[q+2]=Math.max(0,Math.min(255,d[q+2]+z*0.7));
-  }
-  g.putImageData(id,0,0);
-})();
-
-// ---------- canvas helpers
-function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
-function setup(cv){
-  var dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=W*dpr;cv.height=H*dpr;var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
-  c.lineCap="round";c.lineJoin="round";return c;
-}
-function seg(c,a,b){c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
-function ring(c,x,y,r,col,w,dash){c.save();c.strokeStyle=col;c.lineWidth=w||2;
-  if(dash)c.setLineDash(dash);c.beginPath();c.arc(x,y,r,0,6.29);c.stroke();c.restore();}
-function diamond(c,x,y,r,col){c.save();c.fillStyle=col;c.strokeStyle="#000";c.lineWidth=1;
-  c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();
-  c.fill();c.stroke();c.restore();}
-function scalebar(c){c.save();c.fillStyle="rgba(255,255,255,.85)";c.fillRect(W-130,H-26,100,3);
-  c.font="12px "+css("--sans");c.textAlign="center";c.fillText((100*UM)+" \u00b5m",W-80,H-32);c.restore();}
-
-// ---------- demo 1: drag to trace
-var c1v=document.getElementById("c1"),c1=setup(c1v),s1=document.getElementById("s1");
-var tPulse=0;
-function draw1(){
-  var thr=maxD*s1.value/1000,col=css("--c-trace");
-  c1.drawImage(img,0,0,W,H);
-  c1.strokeStyle=col;c1.globalAlpha=0.95;
-  c1.beginPath();var len=0;
-  N.forEach(function(n){ if(n.p<0)return; var p=N[n.p];
-    if(n.d<=thr){seg(c1,p,n);c1.lineWidth=1.8;len+=n.d-p.d;}
-    else if(p.d<thr){var f=(thr-p.d)/(n.d-p.d);
-      seg(c1,p,{x:p.x+(n.x-p.x)*f,y:p.y+(n.y-p.y)*f});len+=thr-p.d;}
-  });
-  c1.lineWidth=1.8;c1.stroke();c1.globalAlpha=1;
-  // tracer heads at the frontier
-  if(thr>0&&thr<maxD){
-    var pr=2.5+1.2*Math.sin(tPulse);
-    N.forEach(function(n){ if(n.p<0)return; var p=N[n.p];
-      if(p.d<=thr&&n.d>thr){var f=(thr-p.d)/(n.d-p.d);
-        c1.fillStyle="#fff";c1.beginPath();
-        c1.arc(p.x+(n.x-p.x)*f,p.y+(n.y-p.y)*f,pr,0,6.29);c1.fill();}});
-  }
-  var nb=0,nt=0;
-  branchPts.forEach(function(k){if(N[k].d<=thr){nb++;ring(c1,N[k].x,N[k].y,5,css("--c-branch"),2);}});
-  terms.forEach(function(k){if(N[k].d<=thr){nt++;diamond(c1,N[k].x,N[k].y,4.5,css("--c-term"));}});
-  if(s1.value>0)ring(c1,SOMA.x,SOMA.y,SOMA.r+5,"#fff",2.5);
-  scalebar(c1);
-  var prim=0,ord=0,path=0,sh={};
-  N[soma].kids.forEach(function(k){if(N[k].d<=thr)prim++;});
-  N.forEach(function(n){ if(n.p<0||n.d>thr)return; var p=N[n.p];
-    if(n.ord>ord)ord=n.ord; if(n.d>path)path=n.d;
-    // Sholl: count crossings of circles every 10 um around the soma
-    var lo=Math.min(p.r,n.r),hi=Math.max(p.r,n.r);
-    for(var r=20*Math.ceil(lo/20);r<hi;r+=20)if(r>SOMA.r)sh[r]=(sh[r]||0)+1;});
-  var peak=0;for(var r in sh)if(sh[r]>peak)peak=sh[r];
-  function set(id,v){document.getElementById(id).textContent=v;}
-  set("f-len",Math.round(len*UM));set("f-prim",prim);set("f-br",nb);set("f-te",nt);
-  set("f-ord",ord);set("f-path",Math.round(path*UM));
-  set("f-soma",s1.value>0?Math.round(2*SOMA.r*UM):0);set("f-sholl",peak);
-}
-s1.addEventListener("input",function(){stop1();draw1();});
-var raf1=0,play1=document.getElementById("play1");
-function stop1(){if(raf1){cancelAnimationFrame(raf1);raf1=0;play1.innerHTML="&#9654; Play";}}
-play1.addEventListener("click",function(){
-  if(raf1){stop1();return;}
-  if(+s1.value>=1000)s1.value=0;
-  if(reduce){s1.value=1000;draw1();return;}
-  play1.innerHTML="&#10073;&#10073; Pause";
-  var last=performance.now();
-  (function tick(now){
-    s1.value=Math.min(1000,+s1.value+(now-last)*0.22);last=now;tPulse+=0.25;draw1();
-    if(+s1.value<1000)raf1=requestAnimationFrame(tick);else stop1();
-  })(last);
-});
-
-// first paint
-s1.value=380;draw1();
+document.querySelectorAll("[data-ex]").forEach(function(b){b.addEventListener("click",function(){ex=b.dataset.ex;load();});});
+document.querySelectorAll("[data-view]").forEach(function(b){b.addEventListener("click",function(){view=b.dataset.view;load();});});
+rg.addEventListener("input",update);
+// drag directly on the image
+var dragging=false;
+function fromEvent(e){var r=st.getBoundingClientRect();
+  rg.value=Math.max(0,Math.min(100,100*(e.clientX-r.left)/r.width));update();}
+st.addEventListener("pointerdown",function(e){dragging=true;st.setPointerCapture(e.pointerId);fromEvent(e);});
+st.addEventListener("pointermove",function(e){if(dragging)fromEvent(e);});
+st.addEventListener("pointerup",function(){dragging=false;});
+st.addEventListener("pointercancel",function(){dragging=false;});
+// preload the other images so switching is instant
+["ex1","ex2","ex3"].forEach(function(k){["input","ours","manual"].forEach(function(v){new Image().src="img/"+k+"_"+v+".jpg";});});
+load();
 })();
 </script>
 </body>
