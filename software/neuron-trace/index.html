@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Improving Multi-Agent Neuron Tracing</title>
+<meta name="description" content="A multi-agent system that traces neuron morphology from microscopy and improves itself round after round: tracer, verifier and refiner agents, with every verified correction fed back as training signal.">
+<meta property="og:title" content="Self-Improving Multi-Agent Neuron Tracing">
+<meta property="og:description" content="A multi-agent system that traces neuron morphology from microscopy and improves itself round after round.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.ruixiangtang.net/software/neuron-trace/">
+<link rel="canonical" href="https://www.ruixiangtang.net/software/neuron-trace/">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --ink:#212121; --ink-2:#4a4a4a; --muted:#666; --rule:#e0e0e0; --paper:#fff;
+  --card:#f7f4ee; --accent:#a5402f; --link:#1155cc;
+  --sans:Roboto,Arial,Helvetica,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  /* overlay palette, drawn on the dark micrograph in both themes */
+  --c-trace:#ff5fd2; --c-branch:#4fd6ff; --c-term:#ffc84d;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e8eaed; --ink-2:#c3c7cc; --muted:#9aa0a6; --rule:#3a3d42; --paper:#16181b;
+  --card:#1f2226; --accent:#e08a78; --link:#8ab4f8;
+}}
+:root[data-theme="dark"]{
+  --ink:#e8eaed; --ink-2:#c3c7cc; --muted:#9aa0a6; --rule:#3a3d42; --paper:#16181b;
+  --card:#1f2226; --accent:#e08a78; --link:#8ab4f8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 64px}
+.back{font-size:14px;color:var(--muted);text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(26px,4.2vw,36px);line-height:1.2;margin:14px 0 6px;font-weight:700}
+.meta{color:var(--muted);font-size:15px;margin:0 0 18px}
+.pill{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;
+  padding:2px 9px;border-radius:99px;border:1px solid var(--accent);color:var(--accent);
+  vertical-align:2px;margin-left:6px}
+.lead{font-size:17.5px;color:var(--ink);max-width:62em}
+h2{font-size:21px;margin:36px 0 6px}
+.cap{color:var(--ink-2);margin:0 0 12px;max-width:62em}
+  margin:16px 0 4px;padding:0;list-style:none}
+
+.stage{background:#05080b;border-radius:12px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.btn{font:600 14px var(--sans);padding:7px 14px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.slider{flex:1;min-width:200px;display:flex;align-items:center;gap:10px}
+.slider label{font-size:13px;color:var(--muted);white-space:nowrap}
+input[type=range]{flex:1;accent-color:#d63fae;height:28px;cursor:grab}
+input[type=range]:active{cursor:grabbing}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+@media (max-width:640px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.feat div{background:var(--card);border-radius:10px;padding:12px 14px}
+.feat b{display:block;font:600 22px/1.2 var(--mono);color:var(--ink)}
+.feat span{font-size:13px;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;
+  vertical-align:-1px;border:2px solid currentColor;background:transparent}
+.legend .sq{border-radius:2px;transform:rotate(45deg) scale(.85)}
+.legend .ln{width:18px;height:0;border:0;border-top:3px solid currentColor;border-radius:0;vertical-align:3px}
+.legend .dash{border-top-style:dashed}
+
+.note{margin-top:40px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../../software.html">&larr; Software</a>
+<h1>Self-Improving Multi-Agent Neuron Tracing <span class="pill">in development</span></h1>
+<p class="meta">2026 &middot; In collaboration with Prof. Pang&rsquo;s lab</p>
+
+<p class="lead">Reconstructing a neuron&rsquo;s full morphology from microscopy, every dendrite,
+branch point and axon terminal, is still one of the slowest steps in neuroscience, and much of it
+is done by hand. We are building a <b>multi-agent system</b> that traces neurons and keeps getting
+better at it on its own, through <b>recursive self-improvement (RSI)</b>: tracer agents follow
+neurites from the soma, verifier agents flag likely errors, refiner agents fix them, and every
+verified correction becomes training signal for the next round.</p>
+
+
+<h2>Drag to trace</h2>
+<p class="cap">Drag the bar to the right to follow the tracer from the soma outward. Branch points
+and terminals are marked as the trace reaches them.</p>
+<div class="stage"><canvas id="c1" width="900" height="560" aria-label="Synthetic neuron micrograph with a trace that grows as the slider moves"></canvas></div>
+<div class="ctrl">
+  <button class="btn" id="play1" type="button">&#9654; Play</button>
+  <div class="slider"><label for="s1">Tracing</label>
+    <input type="range" id="s1" min="0" max="1000" value="0" aria-label="Tracing progress"></div>
+</div>
+<div class="legend">
+  <span style="color:var(--c-trace)"><i class="ln"></i>trace</span>
+  <span style="color:var(--ink)"><i></i>soma</span>
+  <span style="color:var(--c-branch)"><i></i>branch point</span>
+  <span style="color:var(--c-term)"><i class="sq"></i>terminal</span>
+</div>
+
+
+<h2>Morphology features</h2>
+<p class="cap">Computed from the trace so far, and updated as you drag.</p>
+<div class="feat" aria-live="polite">
+  <div><b id="f-len">0</b><span>total length (&micro;m)</span></div>
+  <div><b id="f-prim">0</b><span>primary neurites</span></div>
+  <div><b id="f-br">0</b><span>branch points</span></div>
+  <div><b id="f-te">0</b><span>terminals</span></div>
+  <div><b id="f-ord">0</b><span>max branch order</span></div>
+  <div><b id="f-path">0</b><span>max path distance (&micro;m)</span></div>
+  <div><b id="f-soma">0</b><span>soma diameter (&micro;m)</span></div>
+  <div><b id="f-sholl">0</b><span>Sholl peak (crossings)</span></div>
+</div>
+
+<p class="note">The neuron on this page is synthetic, drawn procedurally for illustration. It is not
+data or results from the project.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var W=900,H=560,STEP=5,UM=0.5; // UM: micrometres per pixel for the synthetic scale
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- deterministic random
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;
+  var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(20261221);
+
+// ---------- grow a neuron as a tree of points
+var N=[];
+function add(x,y,p,br,w){
+  var d=p<0?0:N[p].d+Math.hypot(x-N[p].x,y-N[p].y);
+  N.push({x:x,y:y,p:p,d:d,br:br,w:w,kids:[]});
+  if(p>=0)N[p].kids.push(N.length-1);
+  return N.length-1;
+}
+var SOMA={x:300,y:300,r:17};
+var soma=add(SOMA.x,SOMA.y,-1,1,0);
+var segs=[]; // each: {nodes:[...], depth}
+function inb(x,y){return x>18&&x<W-18&&y>18&&y<H-18;}
+function branch(from,a,depth,len,br,w,maxD,curl){
+  var i=from,steps=Math.max(4,Math.round(len/STEP)),seg={nodes:[],depth:depth};
+  for(var s=0;s<steps;s++){
+    a+=(R()-0.5)*curl;
+    var n=N[i],x=n.x+Math.cos(a)*STEP,y=n.y+Math.sin(a)*STEP;
+    if(!inb(x,y))break;
+    i=add(x,y,i,br*(0.85+0.3*R()),w);
+    seg.nodes.push(i);
+  }
+  segs.push(seg);
+  if(seg.nodes.length>3&&depth<maxD&&R()>0.12){
+    var sp=0.35+0.35*R();
+    branch(i,a-sp,depth+1,len*(0.6+0.25*R()),br*(0.72+0.25*R()),w*0.78,maxD,curl);
+    branch(i,a+sp,depth+1,len*(0.6+0.25*R()),br*(0.72+0.25*R()),w*0.78,maxD,curl);
+  }
+  return seg;
+}
+var prim=[-2.75,-1.95,-1.15,1.25,2.05,2.85];
+var primSegs=[];
+prim.forEach(function(a){
+  a+=(R()-0.5)*0.3;
+  var s=add(SOMA.x+Math.cos(a)*SOMA.r,SOMA.y+Math.sin(a)*SOMA.r,soma,1,3.2);
+  primSegs.push(branch(s,a,0,70+40*R(),0.95,3.2,3,0.32));
+});
+// axon: long, thin, to the right, with two collaterals
+var ax0=add(SOMA.x+SOMA.r,SOMA.y+3,soma,0.9,1.9);
+var axon=branch(ax0,0.08,0,470,0.85,1.9,0,0.16);
+var collat=[];
+[0.38,0.68].forEach(function(f,k){
+  var at=axon.nodes[Math.floor(axon.nodes.length*f)];
+  collat.push(branch(at,k?0.95:-0.9,1,120,0.7,1.4,2,0.3));
+});
+
+// structural sets
+var branchPts=[],terms=[];
+N.forEach(function(n,i){ if(i===soma)return;
+  if(n.kids.length>=2)branchPts.push(i); else if(n.kids.length===0)terms.push(i);});
+var maxD=0;N.forEach(function(n){if(n.d>maxD)maxD=n.d;});
+// branch order: 1 on each primary neurite, +1 past every branch point
+N.forEach(function(n,i){n.ord=n.p<0?0:(n.p===soma?1:N[n.p].ord+(N[n.p].kids.length>=2?1:0));
+  n.r=Math.hypot(n.x-SOMA.x,n.y-SOMA.y);});
+function subtree(i){var out=[],st=[i];while(st.length){var k=st.pop();out.push(k);
+  N[k].kids.forEach(function(c){st.push(c);});}return out;}
+function inSet(set){var m={};set.forEach(function(k){m[k]=1;});return m;}
+
+// faint background fibers, so the image is not just the one cell
+function walk(x,y,a,n,curl){var p=[];for(var i=0;i<n;i++){a+=(R()-0.5)*curl;
+  x+=Math.cos(a)*STEP;y+=Math.sin(a)*STEP;if(!inb(x,y))break;p.push({x:x,y:y});}return p;}
+var bg=[];for(var b=0;b<5;b++)bg.push(walk(R()*W,R()*H,R()*6.28,90,0.1));
+
+// ---------- render the synthetic micrograph once
+var S=2,img=document.createElement("canvas");img.width=W*S;img.height=H*S;
+(function(){
+  var g=img.getContext("2d");g.scale(S,S);
+  g.fillStyle="#04070a";g.fillRect(0,0,W,H);
+  for(var h=0;h<7;h++){var x=R()*W,y=R()*H,r=80+R()*160,
+    gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,"rgba(40,90,60,0.10)");gr.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=gr;g.fillRect(0,0,W,H);}
+  g.lineCap="round";g.lineJoin="round";
+  function stroke(pts,w,br){
+    [[3.2,0.06],[1.9,0.16],[1,0.85]].forEach(function(pass){
+      g.strokeStyle="rgba(120,255,170,"+(pass[1]*br)+")";g.lineWidth=Math.max(0.6,w*pass[0]);
+      g.beginPath();g.moveTo(pts[0].x,pts[0].y);
+      for(var i=1;i<pts.length;i++)g.lineTo(pts[i].x,pts[i].y);g.stroke();});
+  }
+  bg.forEach(function(p){if(p.length>2)stroke(p,1.3,0.28);});
+  N.forEach(function(n,i){ if(n.p<0)return; var p=N[n.p];
+    stroke([p,n],n.w,Math.min(1,n.br));
+    if(n.w>1.5&&R()<0.18){ // spines
+      var a=R()*6.28;g.fillStyle="rgba(150,255,190,"+(0.5*n.br)+")";
+      g.beginPath();g.arc(n.x+Math.cos(a)*3,n.y+Math.sin(a)*3,1.1,0,6.29);g.fill();}
+  });
+  var sg=g.createRadialGradient(SOMA.x,SOMA.y,2,SOMA.x,SOMA.y,SOMA.r+10);
+  sg.addColorStop(0,"rgba(200,255,215,0.95)");sg.addColorStop(0.6,"rgba(120,255,170,0.75)");
+  sg.addColorStop(1,"rgba(120,255,170,0)");
+  g.fillStyle=sg;g.beginPath();g.arc(SOMA.x,SOMA.y,SOMA.r+10,0,6.29);g.fill();
+  // sensor noise and speckle
+  var id=g.getImageData(0,0,W*S,H*S),d=id.data,nr=rng(99);
+  for(var q=0;q<d.length;q+=4){
+    var z=(nr()+nr()+nr()-1.5)*22;
+    if(nr()<0.0007)z+=90;
+    d[q]=Math.max(0,Math.min(255,d[q]+z*0.55));
+    d[q+1]=Math.max(0,Math.min(255,d[q+1]+z));
+    d[q+2]=Math.max(0,Math.min(255,d[q+2]+z*0.7));
+  }
+  g.putImageData(id,0,0);
+})();
+
+// ---------- canvas helpers
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function setup(cv){
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+  c.lineCap="round";c.lineJoin="round";return c;
+}
+function seg(c,a,b){c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
+function ring(c,x,y,r,col,w,dash){c.save();c.strokeStyle=col;c.lineWidth=w||2;
+  if(dash)c.setLineDash(dash);c.beginPath();c.arc(x,y,r,0,6.29);c.stroke();c.restore();}
+function diamond(c,x,y,r,col){c.save();c.fillStyle=col;c.strokeStyle="#000";c.lineWidth=1;
+  c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();
+  c.fill();c.stroke();c.restore();}
+function scalebar(c){c.save();c.fillStyle="rgba(255,255,255,.85)";c.fillRect(W-130,H-26,100,3);
+  c.font="12px "+css("--sans");c.textAlign="center";c.fillText((100*UM)+" \u00b5m",W-80,H-32);c.restore();}
+
+// ---------- demo 1: drag to trace
+var c1v=document.getElementById("c1"),c1=setup(c1v),s1=document.getElementById("s1");
+var tPulse=0;
+function draw1(){
+  var thr=maxD*s1.value/1000,col=css("--c-trace");
+  c1.drawImage(img,0,0,W,H);
+  c1.strokeStyle=col;c1.globalAlpha=0.95;
+  c1.beginPath();var len=0;
+  N.forEach(function(n){ if(n.p<0)return; var p=N[n.p];
+    if(n.d<=thr){seg(c1,p,n);c1.lineWidth=1.8;len+=n.d-p.d;}
+    else if(p.d<thr){var f=(thr-p.d)/(n.d-p.d);
+      seg(c1,p,{x:p.x+(n.x-p.x)*f,y:p.y+(n.y-p.y)*f});len+=thr-p.d;}
+  });
+  c1.lineWidth=1.8;c1.stroke();c1.globalAlpha=1;
+  // tracer heads at the frontier
+  if(thr>0&&thr<maxD){
+    var pr=2.5+1.2*Math.sin(tPulse);
+    N.forEach(function(n){ if(n.p<0)return; var p=N[n.p];
+      if(p.d<=thr&&n.d>thr){var f=(thr-p.d)/(n.d-p.d);
+        c1.fillStyle="#fff";c1.beginPath();
+        c1.arc(p.x+(n.x-p.x)*f,p.y+(n.y-p.y)*f,pr,0,6.29);c1.fill();}});
+  }
+  var nb=0,nt=0;
+  branchPts.forEach(function(k){if(N[k].d<=thr){nb++;ring(c1,N[k].x,N[k].y,5,css("--c-branch"),2);}});
+  terms.forEach(function(k){if(N[k].d<=thr){nt++;diamond(c1,N[k].x,N[k].y,4.5,css("--c-term"));}});
+  if(s1.value>0)ring(c1,SOMA.x,SOMA.y,SOMA.r+5,"#fff",2.5);
+  scalebar(c1);
+  var prim=0,ord=0,path=0,sh={};
+  N[soma].kids.forEach(function(k){if(N[k].d<=thr)prim++;});
+  N.forEach(function(n){ if(n.p<0||n.d>thr)return; var p=N[n.p];
+    if(n.ord>ord)ord=n.ord; if(n.d>path)path=n.d;
+    // Sholl: count crossings of circles every 10 um around the soma
+    var lo=Math.min(p.r,n.r),hi=Math.max(p.r,n.r);
+    for(var r=20*Math.ceil(lo/20);r<hi;r+=20)if(r>SOMA.r)sh[r]=(sh[r]||0)+1;});
+  var peak=0;for(var r in sh)if(sh[r]>peak)peak=sh[r];
+  function set(id,v){document.getElementById(id).textContent=v;}
+  set("f-len",Math.round(len*UM));set("f-prim",prim);set("f-br",nb);set("f-te",nt);
+  set("f-ord",ord);set("f-path",Math.round(path*UM));
+  set("f-soma",s1.value>0?Math.round(2*SOMA.r*UM):0);set("f-sholl",peak);
+}
+s1.addEventListener("input",function(){stop1();draw1();});
+var raf1=0,play1=document.getElementById("play1");
+function stop1(){if(raf1){cancelAnimationFrame(raf1);raf1=0;play1.innerHTML="&#9654; Play";}}
+play1.addEventListener("click",function(){
+  if(raf1){stop1();return;}
+  if(+s1.value>=1000)s1.value=0;
+  if(reduce){s1.value=1000;draw1();return;}
+  play1.innerHTML="&#10073;&#10073; Pause";
+  var last=performance.now();
+  (function tick(now){
+    s1.value=Math.min(1000,+s1.value+(now-last)*0.22);last=now;tPulse+=0.25;draw1();
+    if(+s1.value<1000)raf1=requestAnimationFrame(tick);else stop1();
+  })(last);
+});
+
+// first paint
+s1.value=380;draw1();
+})();
+</script>
+</body>
+</html>
