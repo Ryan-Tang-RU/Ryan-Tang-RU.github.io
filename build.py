@@ -365,15 +365,15 @@ def build_home():
 
 <h2 class="h-sec">News</h2>
 <div class="newsband">
+  <input type="checkbox" id="news-all" class="news-toggle">
   <div class="newscol">
-    <input type="checkbox" id="news-all" class="news-toggle">
     <div class="newslist"><ul class="news">{items}</ul></div>
     <label class="news-more" for="news-all">
       <span class="news-more__open">Show all {n_news} news items &darr;</span>
       <span class="news-more__shut">Show fewer &uarr;</span>
     </label>
   </div>
-  <ul class="press">{press}</ul>
+  <div class="presslist"><ul class="press">{press}</ul></div>
 </div>
 
 <h2 class="h-page">Services</h2>
